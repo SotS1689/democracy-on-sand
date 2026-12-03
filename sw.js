@@ -6,8 +6,9 @@ const SHELL = ["./", "index.html", "style.css", "app.js", "data.js", "manifest.w
 self.addEventListener("install", (e) => {
     e.waitUntil(caches.open(VERSION).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
 });
+// Every app on taylordrummond.org shares one cache list: delete only this app's old caches.
 self.addEventListener("activate", (e) => {
-    e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== VERSION).map((k) => caches.delete(k))))
+    e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k.startsWith(VERSION.replace(/\d+$/, "")) && k !== VERSION).map((k) => caches.delete(k))))
         .then(() => self.clients.claim()));
 });
 self.addEventListener("fetch", (e) => {
